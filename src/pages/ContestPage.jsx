@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { api } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import { fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+
+export default function ContestPage() {
+  const { slug } = useParams();
+  const { user, ready } = useAuth();
+  const nav = useNavigate();
+  const [c, setC] = useState(null);
+  const [error, setError] = useState("");
+  const load = useCallback(() => api(`/contests/${slug}/`).then(setC).catch((e) => setError(e.message)), [slug]);
+  useEffect(() => { if (ready) load(); }, [ready, load, user]);
+  const clock = useClock(c?.server_time);
+
+  const [f, setF] = useState({ track: "full", team_mode: "solo", team_name: "", invite_code: "", accept_rules: false, proctor_consent: false });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+
+  if (error) return <div className="wrap"><div className="notice err">{error}</div><Link to="/">Back</Link></div>;
+  if (!c) return <div className="wrap muted">Loading…</div>;
+
+  const reg = c.my_registration;
+  const startsIn = new Date(c.starts_at).getTime() - clock;
+
+  async function register(e) {
+    e.preventDefault(); setMsg(""); setBusy(true);
+    try {
+      const r = await api(`/contests/${slug}/register/`, { method: "POST", body: f });
+      if (r.payment?.authorization_url) { window.location.href = r.payment.authorization_url; return; }
+      if (r.payment_error) setMsg(r.payment_error);
+      await load();
+    } catch (err) { setMsg(err.message); }
+    setBusy(false);
+  }
+
+  async function pay() {
+    setMsg(""); setBusy(true);
+    try { const r = await api(`/contests/${slug}/pay/`, { method: "POST" }); window.location.href = r.authorization_url; return; }
+    catch (err) { setMsg(err.message); }
+    setBusy(false);
+  }
+
+  const enterRoom = () => nav(c.require_proctoring && reg.track === "full" ? `/c/${slug}/setup` : `/c/${slug}/room`);
+
+  return (
+    <div className="wrap">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <div>{phaseTag(c.phase)}</div>
+        <Link to={`/c/${slug}/leaderboard`} className="btn alt">Leaderboard</Link>
+      </div>
+      <h1 style={{ marginTop: 10 }}>{c.title}</h1>
+      <p className="muted" style={{ fontSize: "1.1rem" }}>{c.tagline}</p>
+
+      <div className="cols">
+        <div className="stack">
+          <div className="card stack">
+            <h2>About</h2>
+            <div className="statement">{c.description || "Details coming soon."}</div>
+            <h3>When</h3>
+            <div>Starts {fmtDate(c.starts_at)}<br />Ends {fmtDate(c.ends_at)}<br /><span className="muted">Registration closes {fmtDate(c.registration_closes_at)}</span></div>
+            {c.phase === "upcoming" && <div className="notice info">Starts in <b className="mono">{hms(startsIn)}</b></div>}
+            <h3>Languages</h3>
+            <div className="row">{c.languages.map((l) => <span key={l.id} className="tag">{l.name}</span>)}</div>
+          </div>
+          <div className="card stack">
+            <h2>Rules</h2>
+            <div className="rules">{c.rules || "Rules will be posted before the contest."}</div>
+            {c.require_proctoring && (
+              <div className="notice info">
+                <b>Proctoring.</b> On the full (laptop) track you must share your <b>entire screen</b>, camera and microphone during the contest. Recordings are used only to review the contest and are deleted after the review period.
+                {c.allow_lite_track && <> The lite (phone) track needs no recording but is <b>not eligible for prizes</b>.</>}
+              </div>
+            )}
+            <div className="notice info">Prize winners are verified in a short live video call before prizes are paid.</div>
+          </div>
+        </div>
+
+        <div className="stack">
+          <div className="card stack">
+            <div className="fee">{money(c.entry_fee_kes)}</div>
+            <div className="muted">entry per person</div>
+            <div className="prizes">
+              <div className="prize p1">1st<small>{c.prizes.first || "TBA"}</small></div>
+              <div className="prize p2">2nd<small>{c.prizes.second || "TBA"}</small></div>
+              <div className="prize p3">3rd<small>{c.prizes.third || "TBA"}</small></div>
+            </div>
+            <div className="muted">{c.participants} registered</div>
+          </div>
+
+          <div className="card">
+            {msg && <div className="notice err">{msg}</div>}
+            {!ready ? null : !user ? (
+              <div className="stack">
+                <h3>Join this contest</h3>
+                <Link className="btn big" to="/signup" state={{ from: `/c/${slug}` }}>Sign up to register</Link>
+                <div className="muted">Have an account? <Link to="/login" state={{ from: `/c/${slug}` }}>Log in</Link></div>
+              </div>
+            ) : reg ? (
+              <div className="stack">
+                <h3>You are registered</h3>
+                <div className="row"><span className="tag">{reg.track === "full" ? "Full track" : "Lite track"}</span><span className={`tag ${reg.payment_status === "pending" ? "warn" : "run"}`}>Payment: {reg.payment_status}</span></div>
+                {reg.team && <div className="notice info">Team <b>{reg.team.name}</b><br />Invite code: <b className="mono">{reg.team.invite_code}</b><br /><span className="muted">Members: {reg.team.members.join(", ")}</span></div>}
+                {!reg.prize_eligible && <div className="notice info">Lite track entries are not eligible for prizes.</div>}
+                {reg.payment_status === "pending" && <button className="btn" onClick={pay} disabled={busy}>Pay now</button>}
+                {reg.can_compete && c.phase !== "upcoming" && <button className="btn green big" onClick={enterRoom}>{c.phase === "running" ? "Enter contest room" : "View problems"}</button>}
+                {reg.can_compete && c.phase === "upcoming" && reg.track === "full" && c.require_proctoring && <Link className="btn alt" to={`/c/${slug}/setup`}>Test my setup</Link>}
+              </div>
+            ) : c.registration_open ? (
+              <form className="stack" onSubmit={register}>
+                <h3>Register</h3>
+                <label htmlFor="track">Track</label>
+                <select id="track" value={f.track} onChange={(e) => set("track", e.target.value)}>
+                  <option value="full">Full: laptop or desktop, proctored, prize eligible</option>
+                  {c.allow_lite_track && <option value="lite">Lite: phone, no prizes</option>}
+                </select>
+                {c.allow_teams && (<>
+                  <label htmlFor="tm">Solo or team?</label>
+                  <select id="tm" value={f.team_mode} onChange={(e) => set("team_mode", e.target.value)}>
+                    <option value="solo">Solo</option>
+                    <option value="create">Create a team</option>
+                    <option value="join">Join a team with an invite code</option>
+                  </select>
+                  {f.team_mode === "create" && <><label htmlFor="tn">Team name</label><input id="tn" type="text" value={f.team_name} onChange={(e) => set("team_name", e.target.value)} /><div className="muted">Up to {c.max_team_size} members. Each member pays their own entry.</div></>}
+                  {f.team_mode === "join" && <><label htmlFor="ic">Invite code</label><input id="ic" type="text" value={f.invite_code} onChange={(e) => set("invite_code", e.target.value)} /></>}
+                </>)}
+                <label className="check"><input type="checkbox" checked={f.accept_rules} onChange={(e) => set("accept_rules", e.target.checked)} /> I have read and accept the rules.</label>
+                {f.track === "full" && c.require_proctoring && (
+                  <label className="check"><input type="checkbox" checked={f.proctor_consent} onChange={(e) => set("proctor_consent", e.target.checked)} /> I consent to my screen, camera and microphone being recorded during the contest for fairness review.</label>
+                )}
+                <button className="btn big" disabled={busy || !f.accept_rules || (f.track === "full" && c.require_proctoring && !f.proctor_consent)}>
+                  {busy ? "Please wait…" : Number(c.entry_fee_kes) > 0 ? `Register and pay ${money(c.entry_fee_kes)}` : "Register (free)"}
+                </button>
+              </form>
+            ) : (
+              <div className="notice info">Registration is closed.</div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
