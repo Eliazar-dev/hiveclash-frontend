@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useProctor } from "../proctor.jsx";
 import { hms, useClock } from "../util.jsx";
+
+const MonacoEditor = lazy(() => import("../MonacoEditor.jsx"));
+
+const MONACO_LANG = { 71: "python", 63: "javascript", 54: "cpp", 50: "c", 62: "java" };
 
 const STARTERS = {
   71: "# Read input with input(), print the answer with print()\n",
@@ -27,6 +31,8 @@ export default function Room() {
   const [subs, setSubs] = useState([]);
   const [busy, setBusy] = useState(false);
   const clock = useClock(data?.server_time || c?.server_time);
+  // Monaco is heavy: only load it on real desktops. Phones keep the plain textarea.
+  const [wideScreen] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px) and (pointer: fine)").matches);
 
   const loadProblems = useCallback(() => api(`/contests/${slug}/problems/`).then(setData), [slug]);
   const loadSubs = useCallback(() => api(`/contests/${slug}/submissions/`).then(setSubs).catch(() => {}), [slug]);
@@ -142,9 +148,17 @@ export default function Room() {
                     <button className="btn" disabled={busy} onClick={() => run("submit")}>Submit</button>
                   </div>
                 </div>
-                <textarea className="code" spellCheck={false} value={source} onChange={(e) => setCode({ ...code, [key]: e.target.value })}
-                  onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.target; const s = t.selectionStart; const v = source.slice(0, s) + "    " + source.slice(t.selectionEnd); setCode({ ...code, [key]: v }); requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 4; }); } }}
-                  onPaste={() => proctor.event("paste")} />
+                {wideScreen ? (
+                  <Suspense fallback={<div className="muted" style={{ minHeight: 320, padding: 16 }}>Loading editor…</div>}>
+                    <div onPaste={() => proctor.event("paste")}>
+                      <MonacoEditor key={key} value={source} language={MONACO_LANG[lang] || "plaintext"} onChange={(v) => setCode({ ...code, [key]: v })} />
+                    </div>
+                  </Suspense>
+                ) : (
+                  <textarea className="code" spellCheck={false} value={source} onChange={(e) => setCode({ ...code, [key]: e.target.value })}
+                    onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.target; const s = t.selectionStart; const v = source.slice(0, s) + "    " + source.slice(t.selectionEnd); setCode({ ...code, [key]: v }); requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 4; }); } }}
+                    onPaste={() => proctor.event("paste")} />
+                )}
                 {out?.type === "error" && <div className="notice err">{out.message}</div>}
                 {out?.type === "submitted" && <div className="notice info">Submitted. Judging…</div>}
                 {out?.type === "run" && (
