@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
+import { BRAND } from "../brand.js";
 
 export default function Leaderboard() {
   const { slug } = useParams();
@@ -11,7 +12,7 @@ export default function Leaderboard() {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => { api(`/contests/${slug}/`).then((c) => setTitle(c.title)).catch(() => {}); }, [slug]);
+  useEffect(() => { api(`/contests/${slug}/`).then((c) => { setTitle(c.title); document.title = `${c.title} · ${BRAND.name}`; }).catch(() => {}); }, [slug]);
   useEffect(() => {
     let alive = true;
     const load = () => api(`/contests/${slug}/leaderboard/${eligible ? "?eligible=1" : ""}`).then((r) => alive && setD(r)).catch((e) => alive && setError(e.message));
@@ -25,7 +26,7 @@ export default function Leaderboard() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1>{title || "Leaderboard"}</h1>
+        <h1>{tv && <img src={BRAND.logo} alt={BRAND.logoAlt} className="brand-logo" style={{ height: tv ? 44 : 30, verticalAlign: "middle", marginRight: 12 }} />}{title || "Leaderboard"}</h1>
         {!tv && <div className="row"><label className="check" style={{ margin: 0 }}><input type="checkbox" checked={eligible} onChange={(e) => setEligible(e.target.checked)} /> Prize-eligible only</label><Link to={`/c/${slug}`}>Back</Link><a href="?tv=1">Projector mode</a></div>}
       </div>
       {error && <div className="notice err">{error}</div>}

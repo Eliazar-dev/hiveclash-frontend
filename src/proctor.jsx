@@ -29,16 +29,32 @@ export function ProctorProvider({ children }) {
     api(`/contests/${slug}/proctor/events/`, { method: "POST", body: { kind, detail, client_time: new Date().toISOString() } }).catch(() => {});
   }, []);
 
+  // When R2 is configured the chunk goes straight to storage via a presigned PUT,
+  // then we register the object key. Without R2 we POST multipart through Django.
   const upload = useCallback(async (kind, blob) => {
     const slug = refs.current.slug;
     const seq = refs.current.seq[kind]++;
-    const form = new FormData();
-    form.append("kind", kind);
-    form.append("seq", String(seq));
-    form.append("file", blob, `${kind}-${seq}.webm`);
     for (let attempt = 0; attempt < 4; attempt++) {
-      try { await api(`/contests/${slug}/proctor/chunks/`, { method: "POST", form }); return; }
-      catch { await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); }
+      try {
+        let presign = null;
+        try {
+          presign = await api(`/contests/${slug}/proctor/chunks/presign/`, { method: "POST", body: { kind, seq, content_type: blob.type || "video/webm" } });
+        } catch (e) {
+          if (e.code !== "presign_unavailable") throw e;
+        }
+        if (presign?.upload_url) {
+          const put = await fetch(presign.upload_url, { method: "PUT", headers: { "Content-Type": presign.content_type || "video/webm" }, body: blob });
+          if (!put.ok) throw new Error(`R2 upload failed (${put.status})`);
+          await api(`/contests/${slug}/proctor/chunks/`, { method: "POST", body: { kind, seq, key: presign.key } });
+        } else {
+          const form = new FormData();
+          form.append("kind", kind);
+          form.append("seq", String(seq));
+          form.append("file", blob, `${kind}-${seq}.webm`);
+          await api(`/contests/${slug}/proctor/chunks/`, { method: "POST", form });
+        }
+        return;
+      } catch { await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); }
     }
   }, []);
 

@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useProctor } from "../proctor.jsx";
 import { hms, useClock } from "../util.jsx";
+import { BRAND } from "../brand.js";
 
 const MonacoEditor = lazy(() => import("../MonacoEditor.jsx"));
 
@@ -49,6 +50,7 @@ export default function Room() {
   }, [ready, user, slug, loadProblems, loadSubs]);
 
   useEffect(() => { if (data && sel === null && data.problems[0]) setSel(data.problems[0].id); }, [data, sel]);
+  useEffect(() => { if (c?.title) document.title = `${c.title} · ${BRAND.name}`; }, [c?.title]);
 
   // poll while any submission is still being judged
   useEffect(() => {
@@ -117,6 +119,11 @@ export default function Room() {
             </button>
           ))}
         </aside>
+        <div className="plist-mob">
+          <select aria-label="Problem" value={sel ?? ""} onChange={(e) => { setSel(Number(e.target.value)); setOut(null); }}>
+            {data.problems.map((p) => <option key={p.id} value={p.id}>{p.order}. {p.title} — {p.my_best_score}/{p.points}</option>)}
+          </select>
+        </div>
 
         {problem && (
           <section className="stack">

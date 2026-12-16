@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
+import { BRAND } from "./brand.js";
 import Home from "./pages/Home.jsx";
 import ContestPage from "./pages/ContestPage.jsx";
 import { Login, Signup } from "./pages/Auth.jsx";
@@ -15,7 +16,10 @@ function Nav() {
   return (
     <header className="nav">
       <div className="wrap nav-in">
-        <Link to="/" className="brand"><span className="dot" />Techive <b>Contests</b></Link>
+        <Link to="/" className="brand">
+          <img src={BRAND.logo} alt={BRAND.logoAlt} className="brand-logo" />
+          <span>{BRAND.name}<small>{BRAND.tagline}</small></span>
+        </Link>
         <nav>
           <NavLink to="/">Contests</NavLink>
           {user ? (
@@ -52,7 +56,7 @@ export default function App() {
           <Route path="*" element={<div className="wrap"><h1>Page not found</h1><Link to="/">Back to contests</Link></div>} />
         </Routes>
       </main>
-      <footer className="foot"><div className="wrap">© Techive IT Solutions · Contests</div></footer>
+      <footer className="foot"><div className="wrap">© {BRAND.org} · {BRAND.name}</div></footer>
     </>
   );
 }

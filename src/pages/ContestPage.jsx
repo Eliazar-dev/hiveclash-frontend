@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+import { BRAND } from "../brand.js";
 
 export default function ContestPage() {
   const { slug } = useParams();
@@ -13,6 +14,7 @@ export default function ContestPage() {
   const load = useCallback(() => api(`/contests/${slug}/`).then(setC).catch((e) => setError(e.message)), [slug]);
   useEffect(() => { if (ready) load(); }, [ready, load, user]);
   const clock = useClock(c?.server_time);
+  useEffect(() => { if (c?.title) document.title = `${c.title} · ${BRAND.name}`; }, [c?.title]);
 
   const [f, setF] = useState({ track: "full", team_mode: "solo", team_name: "", invite_code: "", accept_rules: false, proctor_consent: false });
   const [busy, setBusy] = useState(false);

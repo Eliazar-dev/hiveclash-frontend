@@ -1,24 +1,42 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
-import { fmtDate, money, phaseTag } from "../util.jsx";
+import { BRAND } from "../brand.js";
+import { fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+
+function nextStart(contests) {
+  const now = Date.now();
+  const upcoming = (contests || []).filter((c) => c.phase === "upcoming").sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  return upcoming[0] || null;
+}
 
 export default function Home() {
   const [contests, setContests] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => { api("/contests/").then(setContests).catch((e) => setError(e.message)); }, []);
+  const next = nextStart(contests);
+  const clock = useClock(next?.server_time);
+  const startsIn = next ? new Date(next.starts_at).getTime() - clock : 0;
 
   return (
     <div className="wrap">
       <section className="hero">
-        <span className="tag warn">Techive IT Solutions</span>
-        <h1 style={{ marginTop: 14 }}>Code. Compete. <span className="accent">Win.</span></h1>
+        <span className="tag warn">{BRAND.org}</span>
+        <h1 style={{ marginTop: 14 }}>{BRAND.name}</h1>
+        <p style={{ fontSize: "1.2rem", color: "#fff" }}>{BRAND.tagline}</p>
         <p>Online coding contests for everyone in Kenya. Solo or in a team, timed problems, a live leaderboard and verified prizes for the top three.</p>
+        {next && startsIn > 0 && (
+          <p>Next clash: <b>{next.title}</b> starts in <span className="countdown">{hms(startsIn)}</span></p>
+        )}
       </section>
 
       <h2>Contests</h2>
       {error && <div className="notice err">Could not load contests: {error}</div>}
-      {!contests && !error && <p className="muted">Loading…</p>}
+      {!contests && !error && (
+        <div className="grid">
+          {[0, 1, 2].map((i) => <div key={i} className="card"><div className="skeleton" style={{ height: 20, width: "40%", marginBottom: 12 }} /><div className="skeleton" style={{ height: 16, marginBottom: 8 }} /><div className="skeleton" style={{ height: 16, width: "70%" }} /></div>)}
+        </div>
+      )}
       {contests && contests.length === 0 && <div className="card">No contests yet. Check back soon.</div>}
       <div className="grid">
         {contests?.map((c) => (
@@ -30,7 +48,7 @@ export default function Home() {
               <div className="muted">{fmtDate(c.starts_at)}</div>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <b>{money(c.entry_fee_kes)}</b>
-                <span className="btn alt" style={{ padding: "8px 14px" }}>View</span>
+                <span className="btn alt" style={{ padding: "8px 16px" }}>View</span>
               </div>
             </div>
           </Link>
