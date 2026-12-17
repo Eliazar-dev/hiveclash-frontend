@@ -50,7 +50,7 @@ export default function Home() {
               <p className="muted" style={{ margin: 0 }}>{c.tagline}</p>
               <div className="muted">{fmtDate(c.starts_at)}</div>
               <div className="row" style={{ justifyContent: "space-between" }}>
-                <b>{money(c.entry_fee_kes)}</b>
+                <span>Free registration · pay {money(c.entry_fee_kes)} on entry</span>
                 <span className="btn alt" style={{ padding: "8px 16px" }}>View</span>
               </div>
             </div>
