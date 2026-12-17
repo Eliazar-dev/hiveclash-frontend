@@ -5,8 +5,12 @@ import { Page, Stat, Table } from "./ui.jsx";
 
 export default function Dashboard() {
   const [s, setS] = useState(null);
+  const [visits, setVisits] = useState([]);
   const [err, setErr] = useState("");
-  useEffect(() => { api("/staff/stats/").then(setS).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => {
+    api("/staff/stats/").then(setS).catch((e) => setErr(e.message));
+    api("/staff/visits/").then(setVisits).catch(() => {});
+  }, []);
   if (err) return <Page title="Dashboard"><div className="notice err">{err}</div></Page>;
   if (!s) return <Page title="Dashboard"><div className="muted">Loading…</div></Page>;
   return (
@@ -21,7 +25,24 @@ export default function Dashboard() {
         <Stat label="Verifications pending" value={s.verifications_pending} />
         <Stat label="Submissions" value={s.submissions_total} />
         <Stat label="Revenue (KES)" value={Number(s.revenue_kes).toLocaleString()} />
+        <Stat label="Visits (30d)" value={s.visits_30d ?? "—"} />
+        <Stat label="Unique visitors (30d)" value={s.unique_visitors_30d ?? "—"} />
+        <Stat label="Visits today" value={s.visits_today ?? "—"} />
       </div>
+      {visits.length > 0 && (
+        <div className="card">
+          <h3>Recent visits</h3>
+          <Table head={["Page", "Visitor", "When"]}>
+            {visits.slice(0, 15).map((v, i) => (
+              <tr key={i}>
+                <td className="mono" style={{ fontSize: ".82rem" }}>{v.path}</td>
+                <td className="muted">{v.user || "anonymous"}</td>
+                <td className="muted">{new Date(v.created_at).toLocaleString()}</td>
+              </tr>
+            ))}
+          </Table>
+        </div>
+      )}
       <div className="card">
         <h3>Quick links</h3>
         <div className="row">

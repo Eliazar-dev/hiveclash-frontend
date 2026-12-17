@@ -25,6 +25,7 @@ export default function ContestPage() {
   const [f, setF] = useState({ track: "full", team_mode: "solo", team_name: "", invite_code: "", accept_rules: false, proctor_consent: false });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [payUrl, setPayUrl] = useState("");
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
   if (error) return <div className="wrap"><div className="notice err">{error}</div><Link to="/">Back</Link></div>;
@@ -37,8 +38,8 @@ export default function ContestPage() {
     e.preventDefault(); setMsg(""); setBusy(true);
     try {
       const r = await api(`/contests/${slug}/register/`, { method: "POST", body: f });
-      if (r.payment?.authorization_url) { window.location.href = r.payment.authorization_url; return; }
-      if (r.payment_error) setMsg(r.payment_error);
+      if (r.payment?.authorization_url) setPayUrl(r.payment.authorization_url);
+      else if (r.payment_error) setMsg(r.payment_error);
       await load();
     } catch (err) { setMsg(err.message); }
     setBusy(false);
@@ -126,7 +127,12 @@ export default function ContestPage() {
                 <div className="row"><span className="tag">{reg.track === "full" ? "Full track" : "Lite track"}</span><span className={`tag ${reg.payment_status === "pending" ? "warn" : "run"}`}>Payment: {reg.payment_status}</span></div>
                 {reg.team && <div className="notice info">Team <b>{reg.team.name}</b><br />Invite code: <b className="mono">{reg.team.invite_code}</b><br /><span className="muted">Members: {reg.team.members.join(", ")}</span></div>}
                 {!reg.prize_eligible && <div className="notice info">Lite track entries are not eligible for prizes.</div>}
-                {reg.payment_status === "pending" && <button className="btn" onClick={pay} disabled={busy}>Pay now</button>}
+                {reg.payment_status === "pending" && (
+                  payUrl
+                    ? <button className="btn big" onClick={() => { window.location.href = payUrl; }}>Proceed to payment →</button>
+                    : <button className="btn" onClick={pay} disabled={busy}>Pay now</button>
+                )}
+                {reg.payment_status === "pending" && <div className="muted" style={{ fontSize: ".85rem" }}>Your spot is held — complete payment to unlock the contest room.</div>}
                 {reg.can_compete && c.phase !== "upcoming" && <button className="btn green big" onClick={enterRoom}>{c.phase === "running" ? "Enter contest room" : "View problems"}</button>}
                 {reg.can_compete && c.phase === "upcoming" && reg.track === "full" && c.require_proctoring && <Link className="btn alt" to={`/c/${slug}/setup`}>Test my setup</Link>}
               </div>

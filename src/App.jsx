@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { CookieBanner, track } from "./consent.jsx";
 import { useAuth } from "./auth.jsx";
 import { BRAND } from "./brand.js";
 import Home from "./pages/Home.jsx";
@@ -11,6 +12,7 @@ import Room from "./pages/Room.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import Profile from "./pages/Profile.jsx";
 import Verify from "./pages/Verify.jsx";
+import Privacy from "./pages/Privacy.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Dashboard from "./admin/Dashboard.jsx";
 import Contests from "./admin/Contests.jsx";
@@ -66,6 +68,8 @@ function Nav() {
 }
 
 export default function App() {
+  const loc = useLocation();
+  useEffect(() => { track(loc.pathname + loc.search); }, [loc.pathname, loc.search]);
   return (
     <>
       <Nav />
@@ -81,6 +85,7 @@ export default function App() {
           <Route path="/c/:slug/leaderboard" element={<Leaderboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/verify/:code" element={<Verify />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="contests" element={<Contests />} />
@@ -99,6 +104,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="foot"><div className="wrap">© {BRAND.org} · {BRAND.name}</div></footer>
+      <CookieBanner />
     </>
   );
 }

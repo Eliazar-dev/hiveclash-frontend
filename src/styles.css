@@ -321,3 +321,15 @@ table.lb { width: 100%; border-collapse: collapse; background: var(--card); bord
   .card.hover:hover, .btn:active { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+.cookie-banner {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  width: min(680px, calc(100% - 32px));
+  background: var(--card-strong); backdrop-filter: var(--blur);
+  border: 1px solid var(--line-strong); border-radius: 16px;
+  box-shadow: var(--shadow); padding: 14px 18px; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.cookie-text { font-size: .85rem; color: var(--ink-2); flex: 1; min-width: 220px; }
+.cookie-text a { color: var(--brand-mid); }
+@media (max-width: 700px) { .cookie-banner { flex-direction: column; align-items: stretch; text-align: center; } }
