@@ -32,7 +32,23 @@ export function AuthProvider({ children }) {
     await login(email, password);
   }
 
+  async function googleLogin(credential) {
+    const d = await api("/auth/google/", { method: "POST", body: { credential } });
+    tokens.set(d.access, d.refresh);
+    await load();
+  }
+
+  async function verifyOtp(code) {
+    const u = await api("/auth/verify-otp/", { method: "POST", body: { code } });
+    await load();
+    return u;
+  }
+
+  async function resendOtp() {
+    return api("/auth/resend-otp/", { method: "POST" });
+  }
+
   function logout() { tokens.clear(); setUser(null); }
 
-  return <Ctx.Provider value={{ user, ready, login, signup, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, ready, login, signup, googleLogin, verifyOtp, resendOtp, logout }}>{children}</Ctx.Provider>;
 }

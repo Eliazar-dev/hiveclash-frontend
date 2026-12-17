@@ -9,6 +9,7 @@ import PaymentDone from "./pages/PaymentDone.jsx";
 import Setup from "./pages/Setup.jsx";
 import Room from "./pages/Room.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
+import Profile from "./pages/Profile.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Dashboard from "./admin/Dashboard.jsx";
 import Contests from "./admin/Contests.jsx";
@@ -37,7 +38,12 @@ function Nav() {
           {user ? (
             <>
               {user.is_staff && <NavLink to="/admin" onClick={() => setOpen(false)}>Admin</NavLink>}
-              <span className="who">{user.full_name}</span>
+              <Link to="/profile" className="nav-user" onClick={() => setOpen(false)}>
+                {user.avatar_url
+                  ? <img src={user.avatar_url} alt="" className="nav-avatar" referrerPolicy="no-referrer" />
+                  : <span className="nav-avatar nav-avatar-fallback">{(user.full_name || "?")[0].toUpperCase()}</span>}
+                <span className="who">{user.full_name}</span>
+              </Link>
               <button className="btn ghost" onClick={() => { setOpen(false); logout(); }}>Log out</button>
             </>
           ) : (
@@ -69,6 +75,7 @@ export default function App() {
           <Route path="/c/:slug/setup" element={<Setup />} />
           <Route path="/c/:slug/room" element={<Room />} />
           <Route path="/c/:slug/leaderboard" element={<Leaderboard />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="contests" element={<Contests />} />
