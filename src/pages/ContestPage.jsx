@@ -85,9 +85,9 @@ export default function ContestPage() {
             <div className="fee">{money(c.entry_fee_kes)}</div>
             <div className="muted">entry per person</div>
             <div className="prizes">
-              <div className="prize p1">1st<small>{c.prizes.first || "TBA"}</small></div>
-              <div className="prize p2">2nd<small>{c.prizes.second || "TBA"}</small></div>
-              <div className="prize p3">3rd<small>{c.prizes.third || "TBA"}</small></div>
+              <div className="prize p1">Winner<small>{c.prizes.first || "TBA"}</small></div>
+              <div className="prize p2">1st runner-up<small>{c.prizes.second || "TBA"}</small></div>
+              <div className="prize p3">2nd runner-up<small>{c.prizes.third || "TBA"}</small></div>
             </div>
             <div className="muted">{c.participants} registered</div>
           </div>
