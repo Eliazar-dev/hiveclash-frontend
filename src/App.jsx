@@ -10,12 +10,16 @@ import Setup from "./pages/Setup.jsx";
 import Room from "./pages/Room.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import Profile from "./pages/Profile.jsx";
+import Verify from "./pages/Verify.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import Dashboard from "./admin/Dashboard.jsx";
 import Contests from "./admin/Contests.jsx";
 import ContestEditor from "./admin/ContestEditor.jsx";
 import Registrations from "./admin/Registrations.jsx";
 import Review from "./admin/Review.jsx";
+import Finalists from "./admin/Finalists.jsx";
+import Certificates from "./admin/Certificates.jsx";
+import Integrity from "./admin/Integrity.jsx";
 import Submissions from "./admin/Submissions.jsx";
 import Users from "./admin/Users.jsx";
 import Payments from "./admin/Payments.jsx";
@@ -76,12 +80,16 @@ export default function App() {
           <Route path="/c/:slug/room" element={<Room />} />
           <Route path="/c/:slug/leaderboard" element={<Leaderboard />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/verify/:code" element={<Verify />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="contests" element={<Contests />} />
             <Route path="contests/:slug" element={<ContestEditor />} />
             <Route path="registrations" element={<Registrations />} />
             <Route path="review" element={<Review />} />
+            <Route path="finalists" element={<Finalists />} />
+            <Route path="certificates" element={<Certificates />} />
+            <Route path="integrity" element={<Integrity />} />
             <Route path="submissions" element={<Submissions />} />
             <Route path="users" element={<Users />} />
             <Route path="payments" element={<Payments />} />

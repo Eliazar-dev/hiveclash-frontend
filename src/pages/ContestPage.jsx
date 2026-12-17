@@ -10,11 +10,17 @@ export default function ContestPage() {
   const { user, ready } = useAuth();
   const nav = useNavigate();
   const [c, setC] = useState(null);
+  const [certs, setCerts] = useState([]);
   const [error, setError] = useState("");
   const load = useCallback(() => api(`/contests/${slug}/`).then(setC).catch((e) => setError(e.message)), [slug]);
   useEffect(() => { if (ready) load(); }, [ready, load, user]);
   const clock = useClock(c?.server_time);
-  useEffect(() => { if (c?.title) document.title = `${c.title} · ${BRAND.name}`; }, [c?.title]);
+  useEffect(() => {
+    if (c?.title) document.title = `${c.title} · ${BRAND.name}`;
+    if (user && c?.phase === "ended") {
+      api(`/contests/${slug}/me/`).then((d) => setCerts(d.certificates || [])).catch(() => {});
+    }
+  }, [c?.phase, c?.title, slug, user]);
 
   const [f, setF] = useState({ track: "full", team_mode: "solo", team_name: "", invite_code: "", accept_rules: false, proctor_consent: false });
   const [busy, setBusy] = useState(false);
@@ -78,6 +84,20 @@ export default function ContestPage() {
             )}
             <div className="notice info">Prize winners are verified in a short live video call before prizes are paid.</div>
           </div>
+          {certs.length > 0 && (
+            <div className="card stack">
+              <h2>Your certificates</h2>
+              {certs.map((cert) => (
+                <div key={cert.code} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                  <div><b>#{cert.rank} · {cert.holder_name}</b><div className="muted" style={{ fontSize: ".82rem" }}>{fmtDate(cert.issued_at)}</div></div>
+                  <span className="row" style={{ gap: 8 }}>
+                    <a className="btn ghost" style={{ padding: "6px 12px", fontSize: ".82rem" }} href={`${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}${cert.image_url}`} target="_blank" rel="noreferrer">View</a>
+                    <a className="btn alt" style={{ padding: "6px 12px", fontSize: ".82rem" }} href={cert.verify_url} target="_blank" rel="noreferrer">Verify</a>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="stack">
