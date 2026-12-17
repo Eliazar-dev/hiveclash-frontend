@@ -25,6 +25,28 @@ export function hms(ms) {
   return `${h}:${m}:${sec}`;
 }
 
+export function Countdown({ ms, label }) {
+  const cells = [
+    ["Days", Math.floor(ms / 864e5)],
+    ["Hours", Math.floor((ms / 36e5) % 24)],
+    ["Minutes", Math.floor((ms / 6e4) % 60)],
+    ["Seconds", Math.floor((ms / 1e3) % 60)],
+  ];
+  return (
+    <div className="card" style={{ textAlign: "center", padding: "18px" }}>
+      <div className="muted" style={{ fontSize: ".85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }}>{label}</div>
+      <div className="countdown-grid">
+        {cells.map(([l, v]) => (
+          <div key={l} className="countdown-cell">
+            <div className="countdown-num mono">{String(v).padStart(2, "0")}</div>
+            <div className="countdown-lbl">{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function phaseTag(phase) {
   if (phase === "running") return <span className="tag run">Live now</span>;
   if (phase === "ended") return <span className="tag end">Ended</span>;

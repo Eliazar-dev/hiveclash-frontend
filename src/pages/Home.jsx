@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { BRAND } from "../brand.js";
-import { fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+import { Countdown, fmtDate, money, phaseTag, useClock } from "../util.jsx";
 
 function nextStart(contests) {
   const now = Date.now();
@@ -26,7 +26,10 @@ export default function Home() {
         <p style={{ fontSize: "1.2rem", color: "#fff" }}>{BRAND.tagline}</p>
         <p>Online coding contests for everyone in Kenya. Solo or in a team, timed problems, a live leaderboard and verified prizes for the top three.</p>
         {next && startsIn > 0 && (
-          <p>Next clash: <b>{next.title}</b> starts in <span className="countdown">{hms(startsIn)}</span></p>
+          <div style={{ marginTop: 18 }}>
+            <p style={{ marginBottom: 0 }}>Next clash: <b>{next.title}</b></p>
+            <Countdown ms={startsIn} label="Starts in" />
+          </div>
         )}
       </section>
 

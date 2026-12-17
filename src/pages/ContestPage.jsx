@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
-import { fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+import { Countdown, fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
 import { BRAND } from "../brand.js";
 
 export default function ContestPage() {
@@ -71,19 +71,7 @@ export default function ContestPage() {
       <h1 style={{ marginTop: 10 }}>{c.title}</h1>
       <p className="muted" style={{ fontSize: "1.1rem" }}>{c.tagline}</p>
 
-      {countdownTarget && (
-        <div className="card" style={{ textAlign: "center", padding: "18px" }}>
-          <div className="muted" style={{ fontSize: ".85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }}>{countdownTarget.label}</div>
-          <div className="countdown-grid">
-            {[["Days", Math.floor(countdownTarget.ms / 864e5)], ["Hours", Math.floor((countdownTarget.ms / 36e5) % 24)], ["Minutes", Math.floor((countdownTarget.ms / 6e4) % 60)], ["Seconds", Math.floor((countdownTarget.ms / 1e3) % 60)]].map(([label, v]) => (
-              <div key={label} className="countdown-cell">
-                <div className="countdown-num mono">{String(v).padStart(2, "0")}</div>
-                <div className="countdown-lbl">{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {countdownTarget && <Countdown ms={countdownTarget.ms} label={countdownTarget.label} />}
 
       <div className="cols">
         <div className="stack">
