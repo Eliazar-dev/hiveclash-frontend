@@ -34,6 +34,14 @@ export default function ContestPage() {
   const reg = c.my_registration;
   const startsIn = new Date(c.starts_at).getTime() - clock;
 
+  // What are we counting down to? Registration opening beats contest start
+  // when registration isn't open yet; otherwise the contest start itself.
+  const opensAt = c.registration_opens_at ? new Date(c.registration_opens_at).getTime() : null;
+  const regOpensIn = opensAt && opensAt > clock ? opensAt - clock : 0;
+  const countdownTarget = !c.registration_open && regOpensIn > 0 ? { ms: regOpensIn, label: "Registration opens in" }
+    : c.phase === "upcoming" ? { ms: Math.max(0, startsIn), label: "Contest starts in" }
+    : null;
+
   async function register(e) {
     e.preventDefault(); setMsg(""); setBusy(true);
     try {
@@ -62,6 +70,20 @@ export default function ContestPage() {
       </div>
       <h1 style={{ marginTop: 10 }}>{c.title}</h1>
       <p className="muted" style={{ fontSize: "1.1rem" }}>{c.tagline}</p>
+
+      {countdownTarget && (
+        <div className="card" style={{ textAlign: "center", padding: "18px" }}>
+          <div className="muted" style={{ fontSize: ".85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }}>{countdownTarget.label}</div>
+          <div className="countdown-grid">
+            {[["Days", Math.floor(countdownTarget.ms / 864e5)], ["Hours", Math.floor((countdownTarget.ms / 36e5) % 24)], ["Minutes", Math.floor((countdownTarget.ms / 6e4) % 60)], ["Seconds", Math.floor((countdownTarget.ms / 1e3) % 60)]].map(([label, v]) => (
+              <div key={label} className="countdown-cell">
+                <div className="countdown-num mono">{String(v).padStart(2, "0")}</div>
+                <div className="countdown-lbl">{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="cols">
         <div className="stack">
@@ -159,11 +181,15 @@ export default function ContestPage() {
                   <label className="check"><input type="checkbox" checked={f.proctor_consent} onChange={(e) => set("proctor_consent", e.target.checked)} /> I consent to my screen, camera and microphone being recorded during the contest for fairness review.</label>
                 )}
                 <button className="btn big" disabled={busy || !f.accept_rules || (f.track === "full" && c.require_proctoring && !f.proctor_consent)}>
-                  {busy ? "Please wait…" : Number(c.entry_fee_kes) > 0 ? `Register and pay ${money(c.entry_fee_kes)}` : "Register (free)"}
+                  {busy ? "Please wait…" : Number(c.entry_fee_kes) > 0 ? `Register — ${money(c.entry_fee_kes)} entry` : "Register (free)"}
                 </button>
               </form>
             ) : (
-              <div className="notice info">Registration is closed.</div>
+              <div className="notice info">
+                {c.registration_opens_at && new Date(c.registration_opens_at).getTime() > clock
+                  ? <>Registration opens {fmtDate(c.registration_opens_at)} — see the countdown above.</>
+                  : "Registration is closed."}
+              </div>
             )}
           </div>
         </div>
