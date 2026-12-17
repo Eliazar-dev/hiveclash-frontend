@@ -86,7 +86,12 @@ main { min-height: 70vh; padding: 28px 0 60px; }
 .brand span { font-family: Sora, sans-serif; font-size: 1.2rem; font-weight: 800; display: flex; flex-direction: column; line-height: 1.05; }
 .brand small { font-family: "Plus Jakarta Sans", sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .who { color: var(--ink-2); font-size: .9rem; }
-@media (max-width: 560px) { .brand small { display: none; } .nav nav { gap: 10px; } }
+@media (max-width: 560px) {
+  .brand small { display: none; }
+  .nav nav { gap: 8px; }
+  .nav a { font-size: .9rem; }
+  .btn { padding: 9px 16px; font-size: .9rem; }
+}
 
 /* ---------- buttons ---------- */
 .btn {
@@ -231,6 +236,31 @@ table.lb { width: 100%; border-collapse: collapse; background: var(--card); bord
 .tv main { padding-top: 20px; }
 .tv .brand-logo { height: 48px; }
 .tv .lb-wrap { border-radius: 20px; }
+
+/* ---------- admin panel ---------- */
+.admin { display: grid; grid-template-columns: 230px 1fr; gap: 0; min-height: calc(100vh - 68px); }
+.admin-side {
+  background: rgba(255, 255, 255, 0.55); border-right: 1px solid var(--line);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 68px; height: calc(100vh - 68px);
+}
+.admin-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.admin-brand img { height: 30px; }
+.admin-brand b { font-family: Sora, sans-serif; font-size: 1rem; }
+.admin-brand span { color: var(--brand-violet); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; }
+.admin-side nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.admin-side nav a { padding: 9px 12px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: .93rem; }
+.admin-side nav a:hover { background: rgba(255,255,255,0.7); color: var(--ink); }
+.admin-side nav a.active { background: var(--brand-grad); color: #fff !important; }
+.admin-who { padding: 12px 8px 0; font-size: .85rem; }
+.admin-main { padding: 26px 30px 60px; overflow-x: auto; }
+@media (max-width: 860px) {
+  .admin { grid-template-columns: 1fr; }
+  .admin-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .admin-side nav { flex-direction: row; flex-wrap: wrap; }
+  .admin-brand { border: 0; padding: 0; margin: 0; }
+  .admin-main { padding: 18px 14px 50px; }
+}
 
 /* ---------- skeletons ---------- */
 .skeleton {

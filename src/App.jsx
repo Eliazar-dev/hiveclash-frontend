@@ -8,6 +8,16 @@ import PaymentDone from "./pages/PaymentDone.jsx";
 import Setup from "./pages/Setup.jsx";
 import Room from "./pages/Room.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
+import AdminLayout from "./admin/AdminLayout.jsx";
+import Dashboard from "./admin/Dashboard.jsx";
+import Contests from "./admin/Contests.jsx";
+import ContestEditor from "./admin/ContestEditor.jsx";
+import Registrations from "./admin/Registrations.jsx";
+import Review from "./admin/Review.jsx";
+import Submissions from "./admin/Submissions.jsx";
+import Users from "./admin/Users.jsx";
+import Payments from "./admin/Payments.jsx";
+import Teams from "./admin/Teams.jsx";
 
 function Nav() {
   const { user, logout } = useAuth();
@@ -24,6 +34,7 @@ function Nav() {
           <NavLink to="/">Contests</NavLink>
           {user ? (
             <>
+              {user.is_staff && <NavLink to="/admin">Admin</NavLink>}
               <span className="who">{user.full_name}</span>
               <button className="btn ghost" onClick={logout}>Log out</button>
             </>
@@ -53,6 +64,17 @@ export default function App() {
           <Route path="/c/:slug/setup" element={<Setup />} />
           <Route path="/c/:slug/room" element={<Room />} />
           <Route path="/c/:slug/leaderboard" element={<Leaderboard />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="contests" element={<Contests />} />
+            <Route path="contests/:slug" element={<ContestEditor />} />
+            <Route path="registrations" element={<Registrations />} />
+            <Route path="review" element={<Review />} />
+            <Route path="submissions" element={<Submissions />} />
+            <Route path="users" element={<Users />} />
+            <Route path="payments" element={<Payments />} />
+            <Route path="teams" element={<Teams />} />
+          </Route>
           <Route path="*" element={<div className="wrap"><h1>Page not found</h1><Link to="/">Back to contests</Link></div>} />
         </Routes>
       </main>
