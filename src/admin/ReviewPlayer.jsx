@@ -200,6 +200,9 @@ export default function ReviewPlayer() {
             <div className="muted" style={{ fontSize: ".85rem" }}>
               Paused {Math.floor(d.paused_seconds / 60)}m {d.paused_seconds % 60}s · {d.flag_count} flag{d.flag_count === 1 ? "" : "s"}
               {d.flag_count > 0 && ` (${Object.entries(d.flag_kinds).map(([k, n]) => `${k.replace(/_/g, " ")}×${n}`).join(", ")})`}
+              {!!d.noise_warning_count && ` · ${d.noise_warning_count} noise warning${d.noise_warning_count === 1 ? "" : "s"}`}
+              {d.noise_flagged && " · NOISE FLAGGED"}
+              {d.stream_stopped_at && ` · stream stopped ${new Date(d.stream_stopped_at).toLocaleTimeString()}`}
             </div>
           </div>
           <div className="row" style={{ gap: 8 }}>
@@ -221,6 +224,7 @@ export default function ReviewPlayer() {
         </div>
         {msg && <div className="notice info">{msg}</div>}
         {d.disqualified && <div className="notice err">Disqualified: {d.disqualified_reason}</div>}
+        {d.appeal_note && <div className="notice warn"><b>Student appeal:</b> {d.appeal_note}</div>}
       </div>
 
       <div className="card stack">

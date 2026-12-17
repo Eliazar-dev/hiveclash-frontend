@@ -45,6 +45,13 @@ export default function Setup() {
           <b>Recording consent.</b> During the contest we record your <b>entire screen</b>, <b>camera</b> and <b>microphone</b>.
           Recordings are used only to review the contest for fairness, are visible <b>only to {BRAND.org} staff and judges</b>,
           and are <b>automatically deleted after 30 days</b>. Questions? Contact us through the details on the home page.
+          {c.proctor_rules?.auto_dq_on_stream_stop !== false && (
+            <> If screen sharing stops you have <b>{c.proctor_rules?.stream_stop_grace_seconds ?? 30} seconds</b> to restore it
+            before you can be <b>disqualified</b>.</>
+          )}
+          {c.proctor_rules?.noise_detection && c.proctor_rules.noise_detection !== "off" && (
+            <> Audio levels are monitored; repeated loud noise can be <b>warned, flagged{c.proctor_rules.noise_detection === "warn_flag_and_dq" ? " and disqualify you" : ""}</b>.</>
+          )}
         </div>
         <label className="check">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />

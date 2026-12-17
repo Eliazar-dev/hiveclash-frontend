@@ -50,7 +50,11 @@ export default function Review() {
               <td className="num">{r.rank ?? <span className="muted">—</span>}</td>
               <td className="num">{r.score}</td>
               <td className="num">{r.paused_seconds ? <b style={{ color: "var(--red)" }}>{hm(r.paused_seconds)}</b> : <span className="muted">0</span>}</td>
-              <td>{r.flag_count > 0 ? <b style={{ color: "var(--red)" }}>{r.flag_count}</b> : <span className="muted">0</span>}</td>
+              <td>
+                {r.flag_count > 0 ? <b style={{ color: "var(--red)" }}>{r.flag_count}</b> : <span className="muted">0</span>}
+                {r.noise_flagged && <span className="tag end" style={{ marginLeft: 6 }} title={`Noise warnings: ${r.noise_warning_count || 0}`}>noise</span>}
+                {!!r.noise_warning_count && !r.noise_flagged && <span className="muted" style={{ marginLeft: 6, fontSize: ".75rem" }}>{r.noise_warning_count}⚠</span>}
+              </td>
               <td className="num">{r.chunks}</td>
               <td>
                 <span className={`tag ${r.verification_status === "passed" ? "run" : r.verification_status === "failed" ? "end" : "warn"}`}>{r.verification_status.replace("_", " ")}</span>

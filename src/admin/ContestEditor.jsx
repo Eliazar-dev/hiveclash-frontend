@@ -135,11 +135,28 @@ export default function ContestEditor() {
           <Field label="Prize 2"><input value={form.prize_2 || ""} onChange={set("prize_2")} /></Field>
           <Field label="Prize 3"><input value={form.prize_3 || ""} onChange={set("prize_3")} /></Field>
           <Field label="Wrong-attempt penalty"><input type="number" min="0" value={form.wrong_attempt_penalty} onChange={set("wrong_attempt_penalty")} /></Field>
+          <Field label="Stream-stop grace (sec)"><input type="number" min="5" value={form.stream_stop_grace_seconds ?? 30} onChange={set("stream_stop_grace_seconds")} /></Field>
+          <Field label="Noise warnings before action"><input type="number" min="1" value={form.noise_warnings_before_action ?? 3} onChange={set("noise_warnings_before_action")} /></Field>
+          <Field label="Noise detection">
+            <select value={form.noise_detection || "warn_and_flag"} onChange={set("noise_detection")}>
+              <option value="off">Off</option>
+              <option value="warn_and_flag">Warn and flag</option>
+              <option value="warn_flag_and_dq">Warn, flag and disqualify</option>
+            </select>
+          </Field>
+          <Field label="Noise sensitivity">
+            <select value={form.noise_sensitivity || "medium"} onChange={set("noise_sensitivity")}>
+              <option value="low">Low (+20 dB)</option>
+              <option value="medium">Medium (+15 dB)</option>
+              <option value="high">High (+10 dB)</option>
+            </select>
+          </Field>
         </div>
         <div className="row">
           <label className="check"><input type="checkbox" checked={!!form.allow_teams} onChange={set("allow_teams")} /> Teams allowed</label>
           <label className="check"><input type="checkbox" checked={!!form.allow_lite_track} onChange={set("allow_lite_track")} /> Lite (phone) track</label>
           <label className="check"><input type="checkbox" checked={!!form.require_proctoring} onChange={set("require_proctoring")} /> Require proctoring</label>
+          <label className="check"><input type="checkbox" checked={form.auto_dq_on_stream_stop !== false} onChange={set("auto_dq_on_stream_stop")} /> Auto-DQ when sharing stops past grace</label>
           <label className="check"><input type="checkbox" checked={!!form.results_released} onChange={set("results_released")} /> Results released (unfreeze)</label>
         </div>
         <Field label="Description"><textarea rows={4} value={form.description || ""} onChange={set("description")} /></Field>

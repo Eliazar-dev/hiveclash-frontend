@@ -96,14 +96,27 @@ export default function Room() {
 
   return (
     <div className="wrap">
-      {proctor.state === "broken" && (
+      {proctor.state === "broken" && (() => {
+        const grace = c?.proctor_rules?.stream_stop_grace_seconds ?? 30;
+        const leftMs = proctor.brokenAt ? grace * 1000 - (Date.now() - proctor.brokenAt) : grace * 1000;
+        const left = Math.max(0, Math.ceil(leftMs / 1000));
+        return (
         <div className="lock"><div className="card stack">
           <h2>Contest paused</h2>
           <p>{proctor.broken}</p>
+          {proctor.brokenAt > 0 && c?.proctor_rules?.auto_dq_on_stream_stop !== false && (
+            <p className={left <= 10 ? "notice err" : "notice warn"} style={{ margin: 0 }}>
+              {left > 0
+                ? <>Restore sharing within <b>{left}s</b> or you may be disqualified.</>
+                : <>Grace period ended — restore sharing now or you may be disqualified.</>}
+            </p>
+          )}
           <p className="muted">The time keeps running. This pause is recorded.</p>
           <button className="btn big" onClick={() => { proctor.stop(); window.location.assign(`/c/${slug}/setup`); }}>Fix it now</button>
         </div></div>
-      )}
+        );
+      })()}
+      {proctor.noiseAlert && <div className="notice warn" style={{ position: "fixed", top: 12, left: "50%", transform: "translateX(-50%)", zIndex: 60 }}>{proctor.noiseAlert}</div>}
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
         <div><h2 style={{ margin: 0 }}>{c.title}</h2><span className="muted">{reg?.team ? `Team ${reg.team.name}` : user.full_name}</span></div>

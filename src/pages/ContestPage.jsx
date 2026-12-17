@@ -26,6 +26,8 @@ export default function ContestPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [payUrl, setPayUrl] = useState("");
+  const [appeal, setAppeal] = useState("");
+  const [appealSent, setAppealSent] = useState(false);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
   if (error) return <div className="wrap"><div className="notice err">{error}</div><Link to="/">Back</Link></div>;
@@ -61,6 +63,13 @@ export default function ContestPage() {
   }
 
   const enterRoom = () => nav(c.require_proctoring && reg.track === "full" ? `/c/${slug}/setup` : `/c/${slug}/room`);
+
+  async function submitAppeal(e) {
+    e.preventDefault(); setMsg(""); setBusy(true);
+    try { await api(`/contests/${slug}/appeal/`, { method: "POST", body: { note: appeal } }); setAppealSent(true); }
+    catch (err) { setMsg(err.message); }
+    setBusy(false);
+  }
 
   return (
     <div className="wrap">
@@ -112,8 +121,6 @@ export default function ContestPage() {
 
         <div className="stack">
           <div className="card stack">
-            <div className="fee">{money(c.entry_fee_kes)}</div>
-            <div className="muted">entry per person</div>
             <div className="prizes">
               <div className="prize p1">Winner<small>{c.prizes.first || "TBA"}</small></div>
               <div className="prize p2">1st runner-up<small>{c.prizes.second || "TBA"}</small></div>
@@ -133,6 +140,21 @@ export default function ContestPage() {
             ) : reg ? (
               <div className="stack">
                 <h3>You are registered</h3>
+                {reg.disqualified && (
+                  <div className="notice err">
+                    <b>This entry was disqualified.</b>
+                    {reg.disqualified_reason && <><br />{reg.disqualified_reason}</>}
+                  </div>
+                )}
+                {reg.disqualified && (appealSent || reg.appeal_note) ? (
+                  <div className="notice ok">Appeal sent — our staff will review it.</div>
+                ) : reg.disqualified ? (
+                  <form className="stack" onSubmit={submitAppeal}>
+                    <label htmlFor="appeal">Think this is a mistake? Tell us what happened.</label>
+                    <textarea id="appeal" rows={3} maxLength={2000} value={appeal} onChange={(e) => setAppeal(e.target.value)} placeholder="e.g. My internet dropped for 2 minutes and I re-shared immediately…" />
+                    <button className="btn" disabled={busy || !appeal.trim()}>Send appeal</button>
+                  </form>
+                ) : null}
                 <div className="row"><span className="tag">{reg.track === "full" ? "Full track" : "Lite track"}</span><span className={`tag ${reg.payment_status === "pending" ? "warn" : "run"}`}>Payment: {reg.payment_status}</span></div>
                 {reg.team && <div className="notice info">Team <b>{reg.team.name}</b><br />Invite code: <b className="mono">{reg.team.invite_code}</b><br /><span className="muted">Members: {reg.team.members.join(", ")}</span></div>}
                 {!reg.prize_eligible && <div className="notice info">Lite track entries are not eligible for prizes.</div>}
@@ -168,8 +190,9 @@ export default function ContestPage() {
                   <label className="check"><input type="checkbox" checked={f.proctor_consent} onChange={(e) => set("proctor_consent", e.target.checked)} /> I consent to my screen, camera and microphone being recorded during the contest for fairness review.</label>
                 )}
                 <button className="btn big" disabled={busy || !f.accept_rules || (f.track === "full" && c.require_proctoring && !f.proctor_consent)}>
-                  {busy ? "Please wait…" : Number(c.entry_fee_kes) > 0 ? `Register — ${money(c.entry_fee_kes)} entry` : "Register (free)"}
+                  {busy ? "Please wait…" : "Register"}
                 </button>
+                {Number(c.entry_fee_kes) > 0 && <div className="muted" style={{ fontSize: ".85rem" }}>Register for free, then pay {money(c.entry_fee_kes)} for entry.</div>}
               </form>
             ) : (
               <div className="notice info">
