@@ -36,7 +36,7 @@ export default function Setup() {
       <p className="muted">{c.title}</p>
       <div className="card stack">
         <ol className="steps">
-          <li className={p.state === "active" ? "done" : ""}><span className="n">1</span><div><b>Share your ENTIRE screen.</b><br /><span className="muted">When your browser asks, choose the "Entire screen" option. A window or a tab will be rejected.</span></div></li>
+          <li className={p.state === "active" ? "done" : ""}><span className="n">1</span><div><b>Share your ENTIRE screen.</b><br /><span className="muted">When your browser asks, choose the "Entire screen" option. A window or a tab will be rejected. Use only your <b>main display</b> — extended or duplicated screens are not allowed.</span></div></li>
           <li className={p.state === "active" ? "done" : ""}><span className="n">2</span><div><b>Allow camera and microphone.</b><br /><span className="muted">Sit where your face is visible. Keep your desk clear.</span></div></li>
           <li><span className="n">3</span><div><b>Keep this tab open.</b><br /><span className="muted">If sharing stops, the contest room locks until you share again. Do not use a second device.</span></div></li>
         </ol>

@@ -83,6 +83,22 @@ export default function ContestPage() {
 
       {countdownTarget && <Countdown ms={countdownTarget.ms} label={countdownTarget.label} />}
 
+      {c.finalist && (
+        <div className="card stack" style={{ borderColor: "var(--yellow)", marginBottom: 16 }}>
+          <h2 style={{ margin: 0 }}>🏆 You're a finalist — #{c.finalist.rank} on the leaderboard</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            {c.finalist.name} finished in the top 5{c.finalist.name !== (user?.full_name || "") ? ` — team/entity "${c.finalist.name}"` : ""}.
+            Prize verification happens on a <b>Google Meet</b> call with a short <b>Kahoot!</b> quiz.
+          </p>
+          <ol className="steps" style={{ margin: 0 }}>
+            <li><span className="n">1</span><div><b>Join the Google Meet.</b><br /><span className="muted">{c.finalist.meet_url ? "The link is below — join at the announced time." : "The Meet link will appear here once the organizer posts it."}</span></div></li>
+            <li><span className="n">2</span><div><b>Take the Kahoot quiz.</b><br /><span className="muted">Answer honestly on the call — it confirms it's really you and decides 1st, 2nd and 3rd.</span></div></li>
+            <li><span className="n">3</span><div><b>Wait for confirmation.</b><br /><span className="muted">Staff mark verified entries here: <b>{(c.finalist.verification_status || "pending").replace("_", " ")}</b></span></div></li>
+          </ol>
+          {c.finalist.meet_url && <a className="btn big" style={{ alignSelf: "flex-start" }} href={c.finalist.meet_url} target="_blank" rel="noreferrer">Join Google Meet →</a>}
+        </div>
+      )}
+
       <div className="cols">
         <div className="stack">
           <div className="card stack">
@@ -98,7 +114,7 @@ export default function ContestPage() {
             {c.rules ? <Markdown text={c.rules} className="rules" /> : <div className="rules">Rules will be posted before the contest.</div>}
             {c.require_proctoring && (
               <div className="notice info">
-                <b>Proctoring.</b> On the full (laptop) track you must share your <b>entire screen</b>, camera and microphone during the contest. Recordings are used only to review the contest and are deleted after the review period.
+                <b>Proctoring.</b> On the full (laptop) track you must share your <b>entire screen</b>, camera and microphone during the contest. Recordings are used only to review the contest and are deleted after the review period. <b>Share only your main display</b> — extended or duplicated screens are not allowed; display changes are logged and reviewed.
                 {c.allow_lite_track && <> The lite (phone) track needs no recording but is <b>not eligible for prizes</b>.</>}
               </div>
             )}

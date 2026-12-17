@@ -141,6 +141,7 @@ export default function ContestEditor() {
           <Field label="Prize 1"><input value={form.prize_1 || ""} onChange={set("prize_1")} /></Field>
           <Field label="Prize 2"><input value={form.prize_2 || ""} onChange={set("prize_2")} /></Field>
           <Field label="Prize 3"><input value={form.prize_3 || ""} onChange={set("prize_3")} /></Field>
+          <Field label="Verification Google Meet link"><input placeholder="https://meet.google.com/xxx-xxxx-xxx" value={form.verification_meet_url || ""} onChange={set("verification_meet_url")} /></Field>
           <Field label="Wrong-attempt penalty"><input type="number" min="0" value={form.wrong_attempt_penalty} onChange={set("wrong_attempt_penalty")} /></Field>
           <Field label="Stream-stop grace (sec)"><input type="number" min="5" value={form.stream_stop_grace_seconds ?? 30} onChange={set("stream_stop_grace_seconds")} /></Field>
           <Field label="Noise warnings before action"><input type="number" min="1" value={form.noise_warnings_before_action ?? 3} onChange={set("noise_warnings_before_action")} /></Field>

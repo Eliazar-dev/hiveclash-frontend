@@ -307,15 +307,21 @@ export function ProctorProvider({ children }) {
       r.screen = screen; r.camera = camera; r.active = true;
       event("session_started", { session: r.session });
       if (r.wasBroken) { event("contest_resumed", { session: r.session }); r.wasBroken = false; }
+      const screenSettings = screen.getVideoTracks()[0]?.getSettings() || {};
       await api(`/contests/${slug}/proctor/events/`, {
         method: "POST",
-        body: { kind: "setup_ok", detail: { display_surface: surface, camera: camera.getVideoTracks().length > 0, microphone: camera.getAudioTracks().length > 0 }, client_time: new Date().toISOString() },
+        body: { kind: "setup_ok", detail: { display_surface: surface, camera: camera.getVideoTracks().length > 0, microphone: camera.getAudioTracks().length > 0, width: screenSettings.width || 0, height: screenSettings.height || 0, is_extended: !!screen.isExtended }, client_time: new Date().toISOString() },
       }).catch((e) => {
         r.active = false;
         screen.getTracks().forEach((t) => t.stop()); camera.getTracks().forEach((t) => t.stop());
         throw new Error(e.message || "The setup check failed. Try again.");
       });
       screen.getVideoTracks()[0]?.addEventListener("ended", () => breakStream("screen", "Screen sharing stopped. Share your entire screen again to continue."));
+      // resolution change mid-contest can mean the student switched displays — log it for review
+      screen.getVideoTracks()[0]?.addEventListener("resize", () => {
+        const s = screen.getVideoTracks()[0]?.getSettings() || {};
+        event("display_change", { width: s.width || 0, height: s.height || 0 });
+      });
       camera.getVideoTracks()[0]?.addEventListener("ended", () => breakStream("camera", "Camera stopped. Allow the camera again to continue."));
       camera.getAudioTracks()[0]?.addEventListener("ended", () => breakStream("mic", "Microphone stopped. Allow the microphone again to continue."));
       startSegment("screen", screen, 250000);

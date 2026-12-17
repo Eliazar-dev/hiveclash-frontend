@@ -32,6 +32,7 @@ export default function Room() {
   const [out, setOut] = useState(null);
   const [subs, setSubs] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [board, setBoard] = useState(null);
   const clock = useClock(data?.server_time || c?.server_time);
   // Monaco is heavy: only load it on real desktops. Phones keep the plain textarea.
   const [wideScreen] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px) and (pointer: fine)").matches);
@@ -52,6 +53,23 @@ export default function Room() {
 
   useEffect(() => { if (data && sel === null && data.problems[0]) setSel(data.problems[0].id); }, [data, sel]);
   useEffect(() => { if (c?.title) document.title = `${c.title} · ${BRAND.name}`; }, [c?.title]);
+
+  // leaderboard popup every 60s while the contest runs
+  useEffect(() => {
+    if (c?.phase !== "running") return;
+    let alive = true;
+    const tick = () => api(`/contests/${slug}/leaderboard/`).then((d) => { if (alive && d.phase === "running") setBoard(d); }).catch(() => {});
+    tick();
+    const t = setInterval(tick, 60000);
+    return () => { alive = false; clearInterval(t); };
+  }, [slug, c?.phase]);
+
+  // auto-dismiss the popup after 15s
+  useEffect(() => {
+    if (!board) return;
+    const t = setTimeout(() => setBoard(null), 15000);
+    return () => clearTimeout(t);
+  }, [board]);
 
   // poll while any submission is still being judged
   useEffect(() => {
@@ -118,6 +136,28 @@ export default function Room() {
         );
       })()}
       {proctor.noiseAlert && <div className="notice warn" style={{ position: "fixed", top: 12, left: "50%", transform: "translateX(-50%)", zIndex: 60 }}>{proctor.noiseAlert}</div>}
+
+      {board && (
+        <div className="lock" style={{ zIndex: 55 }} onClick={() => setBoard(null)}>
+          <div className="card stack" style={{ maxWidth: 460, width: "100%" }} onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ margin: 0 }}>Leaderboard</h2>
+            <p className="muted" style={{ margin: 0, fontSize: ".85rem" }}>{board.frozen ? "Leaderboard is frozen." : "Live standings — updated every minute."} <Link to={`/c/${slug}/leaderboard`} target="_blank">Full board ↗</Link></p>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".9rem" }}>
+              <tbody>
+                {board.rows.slice(0, 10).map((r) => (
+                  <tr key={r.rank} style={r.name === (user?.full_name || "") ? { background: "rgba(168,85,247,.12)", fontWeight: 700 } : {}}>
+                    <td style={{ padding: "5px 8px", width: 34 }} className="num">{r.rank}</td>
+                    <td style={{ padding: "5px 8px" }}>{r.name}{r.is_team ? <span className="muted"> (team)</span> : null}</td>
+                    <td style={{ padding: "5px 8px", textAlign: "right" }} className="num">{r.total}</td>
+                  </tr>
+                ))}
+                {!board.rows.length && <tr><td className="muted" style={{ padding: 8 }}>No scores yet — be the first!</td></tr>}
+              </tbody>
+            </table>
+            <button className="btn" onClick={() => setBoard(null)}>Continue</button>
+          </div>
+        </div>
+      )}
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 14 }}>
         <div><h2 style={{ margin: 0 }}>{c.title}</h2><span className="muted">{reg?.team ? `Team ${reg.team.name}` : user.full_name}</span></div>
