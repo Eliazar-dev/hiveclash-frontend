@@ -4,7 +4,13 @@ import { api } from "../api.js";
 import { Page, Field } from "./ui.jsx";
 import { fmtDate } from "../util.jsx";
 
-const toLocal = (iso) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
+// datetime-local wants LOCAL wall-clock time; toISOString() would show UTC (3h off in Nairobi)
+const toLocal = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 
 function TestsEditor({ tests, setTests }) {
   const set = (i, k, v) => setTests(tests.map((t, j) => (j === i ? { ...t, [k]: v } : t)));
