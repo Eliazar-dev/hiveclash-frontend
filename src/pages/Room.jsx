@@ -74,7 +74,10 @@ export default function Room() {
   const remaining = new Date(c.ends_at).getTime() - clock;
   const running = c.phase === "running" && remaining > 0;
 
+  const proctorLocked = needProctor && proctor.state !== "active";
+
   async function run(kind) {
+    if (proctorLocked) { setOut({ type: "error", message: "Contest paused — restore screen sharing before submitting." }); return; }
     setBusy(true); setOut(null);
     try {
       const r = await api(`/contests/${slug}/problems/${sel}/${kind}/`, { method: "POST", body: { language_id: lang, source_code: source } });
@@ -151,20 +154,20 @@ export default function Room() {
                     {c.languages.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                   </select>
                   <div className="row">
-                    <button className="btn alt" disabled={busy} onClick={() => run("run")}>Run samples</button>
-                    <button className="btn" disabled={busy} onClick={() => run("submit")}>Submit</button>
+                    <button className="btn alt" disabled={busy || proctorLocked} onClick={() => run("run")}>Run samples</button>
+                    <button className="btn" disabled={busy || proctorLocked} onClick={() => run("submit")}>Submit</button>
                   </div>
                 </div>
                 {wideScreen ? (
                   <Suspense fallback={<div className="muted" style={{ minHeight: 320, padding: 16 }}>Loading editor…</div>}>
-                    <div onPaste={() => proctor.event("paste")}>
+                    <div onPaste={(e) => proctor.event("paste", { length: (e.clipboardData?.getData("text") || "").length })}>
                       <MonacoEditor key={key} value={source} language={MONACO_LANG[lang] || "plaintext"} onChange={(v) => setCode({ ...code, [key]: v })} />
                     </div>
                   </Suspense>
                 ) : (
                   <textarea className="code" spellCheck={false} value={source} onChange={(e) => setCode({ ...code, [key]: e.target.value })}
                     onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.target; const s = t.selectionStart; const v = source.slice(0, s) + "    " + source.slice(t.selectionEnd); setCode({ ...code, [key]: v }); requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 4; }); } }}
-                    onPaste={() => proctor.event("paste")} />
+                    onPaste={(e) => proctor.event("paste", { length: (e.clipboardData?.getData("text") || "").length })} />
                 )}
                 {out?.type === "error" && <div className="notice err">{out.message}</div>}
                 {out?.type === "submitted" && <div className="notice info">Submitted. Judging…</div>}

@@ -19,6 +19,7 @@ import Contests from "./admin/Contests.jsx";
 import ContestEditor from "./admin/ContestEditor.jsx";
 import Registrations from "./admin/Registrations.jsx";
 import Review from "./admin/Review.jsx";
+import ReviewPlayer from "./admin/ReviewPlayer.jsx";
 import Finalists from "./admin/Finalists.jsx";
 import Certificates from "./admin/Certificates.jsx";
 import Integrity from "./admin/Integrity.jsx";
@@ -92,6 +93,7 @@ export default function App() {
             <Route path="contests/:slug" element={<ContestEditor />} />
             <Route path="registrations" element={<Registrations />} />
             <Route path="review" element={<Review />} />
+            <Route path="review/:uid" element={<ReviewPlayer />} />
             <Route path="finalists" element={<Finalists />} />
             <Route path="certificates" element={<Certificates />} />
             <Route path="integrity" element={<Integrity />} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
+import { BRAND } from "../brand.js";
 import { useAuth } from "../auth.jsx";
 import { useProctor } from "../proctor.jsx";
 
@@ -10,6 +11,7 @@ export default function Setup() {
   const p = useProctor();
   const nav = useNavigate();
   const [c, setC] = useState(null);
+  const [consent, setConsent] = useState(false);
   const video = useRef(null);
 
   useEffect(() => { if (ready && user) api(`/contests/${slug}/`).then(setC).catch(() => {}); }, [ready, user, slug]);
@@ -39,8 +41,18 @@ export default function Setup() {
           <li><span className="n">3</span><div><b>Keep this tab open.</b><br /><span className="muted">If sharing stops, the contest room locks until you share again. Do not use a second device.</span></div></li>
         </ol>
 
+        <div className="notice info" style={{ textAlign: "left" }}>
+          <b>Recording consent.</b> During the contest we record your <b>entire screen</b>, <b>camera</b> and <b>microphone</b>.
+          Recordings are used only to review the contest for fairness, are visible <b>only to {BRAND.org} staff and judges</b>,
+          and are <b>automatically deleted after 30 days</b>. Questions? Contact us through the details on the home page.
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          I understand and consent to this recording.
+        </label>
+
         {p.error && <div className="notice err">{p.error}</div>}
-        {p.state === "idle" && <button className="btn big" onClick={() => p.start(slug)}>Start check</button>}
+        {p.state === "idle" && <button className="btn big" disabled={!consent} onClick={() => p.start(slug)}>Start check</button>}
         {p.state === "starting" && <div className="notice info">Waiting for your permission…</div>}
         {p.state === "active" && (
           <>
