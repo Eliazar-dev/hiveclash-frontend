@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { Countdown, fmtDate, money, phaseTag, useClock } from "../util.jsx";
+import Markdown from "../Markdown.jsx";
 import { BRAND } from "../brand.js";
 
 export default function ContestPage() {
@@ -86,7 +87,7 @@ export default function ContestPage() {
         <div className="stack">
           <div className="card stack">
             <h2>About</h2>
-            <div className="statement">{c.description || "Details coming soon."}</div>
+            {c.description ? <Markdown text={c.description} className="statement" /> : <div className="statement">Details coming soon.</div>}
             <h3>When</h3>
             <div>Starts {fmtDate(c.starts_at)}<br />Ends {fmtDate(c.ends_at)}<br /><span className="muted">Registration closes {fmtDate(c.registration_closes_at)}</span></div>
             <h3>Languages</h3>
@@ -94,7 +95,7 @@ export default function ContestPage() {
           </div>
           <div className="card stack">
             <h2>Rules</h2>
-            <div className="rules">{c.rules || "Rules will be posted before the contest."}</div>
+            {c.rules ? <Markdown text={c.rules} className="rules" /> : <div className="rules">Rules will be posted before the contest.</div>}
             {c.require_proctoring && (
               <div className="notice info">
                 <b>Proctoring.</b> On the full (laptop) track you must share your <b>entire screen</b>, camera and microphone during the contest. Recordings are used only to review the contest and are deleted after the review period.

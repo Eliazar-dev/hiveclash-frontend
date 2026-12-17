@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useProctor } from "../proctor.jsx";
 import { hms, useClock } from "../util.jsx";
+import Markdown from "../Markdown.jsx";
 import { BRAND } from "../brand.js";
 
 const MonacoEditor = lazy(() => import("../MonacoEditor.jsx"));
@@ -145,7 +146,7 @@ export default function Room() {
           <section className="stack">
             <div className="card stack">
               <h2>{problem.title} <span className="tag">{problem.points} pts</span></h2>
-              <div className="statement">{problem.statement}</div>
+              <Markdown text={problem.statement} className="statement" />
               {problem.samples.map((s, i) => (
                 <div key={i}><div className="sample"><b>Sample input {i + 1}</b>{s.input}</div><div className="sample"><b>Sample output {i + 1}</b>{s.expected}</div></div>
               ))}
@@ -153,11 +154,11 @@ export default function Room() {
                 <div className="stack">
                   <h3>Hints</h3>
                   {problem.hints.map((h) => h.unlocked
-                    ? <div key={h.id} className="notice info">{h.text}</div>
+                    ? <div key={h.id} className="notice info"><Markdown text={h.text} /></div>
                     : <button key={h.id} className="btn alt" onClick={() => unlock(h)} disabled={!running}>Unlock hint (−{h.cost_points} points)</button>)}
                 </div>
               )}
-              {problem.editorial && <div className="notice ok"><b>Editorial</b><div className="statement">{problem.editorial}</div></div>}
+              {problem.editorial && <div className="notice ok"><b>Editorial</b><Markdown text={problem.editorial} className="statement" /></div>}
             </div>
 
             {running && (

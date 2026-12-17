@@ -234,6 +234,29 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-viole
 }
 .score { font: 700 .8rem "JetBrains Mono", monospace; color: var(--green); }
 .statement { white-space: pre-wrap; }
+
+/* ---------- rendered markdown (statements, hints, editorials, rules) ---------- */
+.md { line-height: 1.65; font-size: .98rem; white-space: normal; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4 { margin: 20px 0 8px; line-height: 1.3; color: var(--ink); }
+.md h1 { font-size: 1.45rem; } .md h2 { font-size: 1.22rem; } .md h3 { font-size: 1.05rem; } .md h4 { font-size: .98rem; }
+.md p { margin: 8px 0; }
+.md ul, .md ol { margin: 8px 0 8px 24px; }
+.md li { margin: 3px 0; }
+.md li::marker { color: var(--brand-violet); }
+.md a { color: var(--brand-blue); }
+.md code { font: .85em "JetBrains Mono", monospace; background: rgba(124, 92, 255, 0.1); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
+.md pre { background: var(--code); color: #eef0ff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; margin: 12px 0; }
+.md pre code { background: none; border: none; padding: 0; color: inherit; font-size: .85rem; line-height: 1.55; white-space: pre; }
+.md table { border-collapse: collapse; margin: 12px 0; font-size: .9rem; display: block; overflow-x: auto; max-width: 100%; }
+.md th, .md td { border: 1px solid var(--line-strong); padding: 7px 12px; text-align: left; }
+.md th { background: rgba(168, 85, 247, 0.08); font-weight: 700; }
+.md blockquote { border-left: 3px solid var(--brand-violet); margin: 10px 0; padding: 2px 14px; color: var(--ink-2); }
+.md hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
+.md img { max-width: 100%; border-radius: 10px; }
+.md del { color: var(--ink-2); }
+
 .sample { background: var(--code); color: #eef0ff; border-radius: 12px; padding: 12px 14px; font: .9rem "JetBrains Mono", monospace; white-space: pre-wrap; margin: 6px 0; border: 1px solid var(--line); }
 .sample b { color: var(--yellow); display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
 textarea.code {
