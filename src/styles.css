@@ -279,10 +279,21 @@ table.lb { width: 100%; border-collapse: collapse; background: var(--card); bord
 .admin-main { padding: 26px 30px 60px; overflow-x: auto; }
 @media (max-width: 860px) {
   .admin { grid-template-columns: 1fr; }
-  .admin-side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .admin-side nav { flex-direction: row; flex-wrap: wrap; }
-  .admin-brand { border: 0; padding: 0; margin: 0; }
-  .admin-main { padding: 18px 14px 50px; }
+  .admin-side {
+    position: sticky; top: 68px; z-index: 9; height: auto;
+    flex-direction: row; align-items: center; gap: 10px;
+    padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
+  }
+  .admin-side::-webkit-scrollbar { display: none; }
+  .admin-brand { border: 0; padding: 0; margin: 0; flex: none; }
+  .admin-brand img { height: 24px; }
+  .admin-brand b { font-size: .85rem; white-space: nowrap; }
+  .admin-brand span { display: none; }
+  .admin-side nav { flex-direction: row; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .admin-side nav::-webkit-scrollbar { display: none; }
+  .admin-side nav a { white-space: nowrap; padding: 7px 12px; font-size: .85rem; }
+  .admin-who { display: none; }
+  .admin-main { padding: 16px 12px 50px; }
 }
 
 /* ---------- skeletons ---------- */
