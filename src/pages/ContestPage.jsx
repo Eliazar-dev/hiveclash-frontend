@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
-import { Countdown, fmtDate, hms, money, phaseTag, useClock } from "../util.jsx";
+import { Countdown, fmtDate, money, phaseTag, useClock } from "../util.jsx";
 import { BRAND } from "../brand.js";
 
 export default function ContestPage() {
@@ -80,7 +80,6 @@ export default function ContestPage() {
             <div className="statement">{c.description || "Details coming soon."}</div>
             <h3>When</h3>
             <div>Starts {fmtDate(c.starts_at)}<br />Ends {fmtDate(c.ends_at)}<br /><span className="muted">Registration closes {fmtDate(c.registration_closes_at)}</span></div>
-            {c.phase === "upcoming" && <div className="notice info">Starts in <b className="mono">{hms(startsIn)}</b></div>}
             <h3>Languages</h3>
             <div className="row">{c.languages.map((l) => <span key={l.id} className="tag">{l.name}</span>)}</div>
           </div>
