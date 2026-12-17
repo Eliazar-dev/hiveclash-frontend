@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import { BRAND } from "./brand.js";
@@ -22,29 +23,33 @@ import Teams from "./admin/Teams.jsx";
 function Nav() {
   const { user, logout } = useAuth();
   const { search } = useLocation();
+  const [open, setOpen] = useState(false);
   if (new URLSearchParams(search).get("tv") === "1") return null;
   return (
     <header className="nav">
       <div className="wrap nav-in">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
           <img src={BRAND.logo} alt={BRAND.logoAlt} className="brand-logo" />
           <span>{BRAND.name}<small>{BRAND.tagline}</small></span>
         </Link>
-        <nav>
-          <NavLink to="/">Contests</NavLink>
+        <nav className={open ? "open" : ""}>
+          <NavLink to="/" onClick={() => setOpen(false)}>Contests</NavLink>
           {user ? (
             <>
-              {user.is_staff && <NavLink to="/admin">Admin</NavLink>}
+              {user.is_staff && <NavLink to="/admin" onClick={() => setOpen(false)}>Admin</NavLink>}
               <span className="who">{user.full_name}</span>
-              <button className="btn ghost" onClick={logout}>Log out</button>
+              <button className="btn ghost" onClick={() => { setOpen(false); logout(); }}>Log out</button>
             </>
           ) : (
             <>
-              <NavLink to="/login">Log in</NavLink>
-              <Link to="/signup" className="btn">Sign up</Link>
+              <NavLink to="/login" onClick={() => setOpen(false)}>Log in</NavLink>
+              <Link to="/signup" className="btn" onClick={() => setOpen(false)}>Sign up</Link>
             </>
           )}
         </nav>
+        <button className="nav-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span /><span /><span />
+        </button>
       </div>
     </header>
   );
