@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { Page, Field } from "./ui.jsx";
 import { fmtDate } from "../util.jsx";
@@ -99,12 +99,19 @@ export default function ContestEditor() {
 
   const load = () => api(`/staff/contests/${slug}/`).then((d) => { setC(d); setForm(d); setProblems(d.problems || []); }).catch((e) => setMsg(e.message));
   useEffect(() => { load(); }, [slug]);
+  const nav = useNavigate();
 
   if (msg && !c) return <Page title="Contest"><div className="notice err">{msg}</div></Page>;
   if (!c || !form) return <Page title="Contest"><div className="muted">Loading…</div></Page>;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const setDT = (k) => (e) => setForm({ ...form, [k]: e.target.value ? new Date(e.target.value).toISOString() : null });
+
+  async function deleteContest() {
+    if (!window.confirm(`Permanently delete "${c.title}" and ALL its data — registrations, submissions, payments and recordings? This cannot be undone.`)) return;
+    try { await api(`/staff/contests/${slug}/`, { method: "DELETE" }); nav("/admin/contests"); }
+    catch (e) { setMsg(e.message); }
+  }
 
   async function saveContest() {
     setMsg("");
@@ -187,6 +194,11 @@ export default function ContestEditor() {
             onDeleted={(id) => { setProblems((ps) => ps.filter((x) => x.id !== id)); setEditing(null); load(); }}
           />
         )}
+      </div>
+      <div className="card stack" style={{ borderColor: "var(--red)" }}>
+        <h3 style={{ margin: 0, color: "var(--red)" }}>Danger zone</h3>
+        <p className="muted" style={{ margin: 0 }}>Deleting removes the contest and everything in it — registrations, submissions, payments and recordings. This cannot be undone.</p>
+        <div><button className="btn" style={{ background: "var(--red)", color: "#fff" }} onClick={deleteContest}>Delete this contest</button></div>
       </div>
       <p className="muted"><Link to={`/c/${slug}/leaderboard?tv=1`} target="_blank">Open leaderboard (TV)</Link> · <Link to={`/c/${slug}/leaderboard`} target="_blank">Public leaderboard</Link></p>
     </Page>

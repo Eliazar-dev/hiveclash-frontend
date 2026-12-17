@@ -11,6 +11,15 @@ export default function Contests() {
   const load = () => api("/staff/contests/").then(setList).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
 
+  async function remove(c) {
+    const warn = c.registrations > 0
+      ? `Delete "${c.title}" and ALL its data (${c.registrations} registrations, submissions, recordings)? This cannot be undone.`
+      : `Delete "${c.title}" and all its problems, tests and hints? This cannot be undone.`;
+    if (!window.confirm(warn)) return;
+    try { await api(`/staff/contests/${c.slug}/`, { method: "DELETE" }); load(); }
+    catch (e) { setErr(e.message); }
+  }
+
   async function create(e) {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -50,7 +59,10 @@ export default function Contests() {
             <td>{fmtDate(c.starts_at)}</td>
             <td className="num">{c.registrations}</td>
             <td className="num">{c.problems}</td>
-            <td><Link className="btn alt" style={{ padding: "6px 14px", fontSize: ".85rem" }} to={`/admin/contests/${c.slug}`}>Edit</Link></td>
+            <td className="row" style={{ gap: 6 }}>
+              <Link className="btn alt" style={{ padding: "6px 14px", fontSize: ".85rem" }} to={`/admin/contests/${c.slug}`}>Edit</Link>
+              <button className="btn ghost" style={{ padding: "6px 14px", fontSize: ".85rem", color: "var(--red)" }} onClick={() => remove(c)}>Delete</button>
+            </td>
           </tr>
         ))}
       </Table>
